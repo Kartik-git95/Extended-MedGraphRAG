@@ -179,8 +179,10 @@ class InMemoryKGStore(KGStore):
         return out
 
     def pairwise_relations(self, entity_names: set[str]) -> list[RetrievedRelation]:
+        # sorted(): set iteration order is hash-randomized per process — sorting
+        # keeps retrieval (and therefore prompts/citations) reproducible run-to-run
         found: list[tuple[str, RetrievedRelation]] = []
-        for name in entity_names:
+        for name in sorted(entity_names):
             entry = self._index.get(name)
             if not entry:
                 continue
@@ -191,7 +193,7 @@ class InMemoryKGStore(KGStore):
 
     def relations_for_entities(self, entity_names: set[str]) -> list[RetrievedRelation]:
         found: list[tuple[str, RetrievedRelation]] = []
-        for name in entity_names:
+        for name in sorted(entity_names):  # deterministic, see pairwise_relations
             entry = self._index.get(name)
             if not entry:
                 continue
@@ -281,7 +283,7 @@ class GraphDBStore(KGStore):
             OPTIONAL {{ ?relation prov:wasDerivedFrom ?publication . }}
             OPTIONAL {{ ?subject a ?subjectType . FILTER(STRSTARTS(STR(?subjectType), "{ONT_NS}") && ?subjectType != ont:Entity) }}
             OPTIONAL {{ ?object a ?objectType . FILTER(STRSTARTS(STR(?objectType), "{ONT_NS}") && ?objectType != ont:Entity) }}
-        }} LIMIT 200
+        }} ORDER BY ?relation LIMIT 200
         """
         return self._parse_bindings(self._sparql(query))
 

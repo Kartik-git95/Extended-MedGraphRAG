@@ -112,8 +112,6 @@ def chat(body: ChatRequest) -> dict:
     except RuntimeError as exc:  # artifacts missing / unknown switch value
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
-    result = pipeline.answer(body.question)
-    if result["meta"].get("rejected") == "input_sanitization":
-        # keep 200 + explicit message, mirroring the baseline chatbot's behaviour
-        return result
-    return result
+    # sanitization rejections keep 200 + explicit message, mirroring the
+    # baseline chatbot's behaviour (the rejection reason rides in meta)
+    return pipeline.answer(body.question)
