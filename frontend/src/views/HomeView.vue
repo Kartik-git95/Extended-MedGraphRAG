@@ -61,8 +61,9 @@ onMounted(async () => {
     <section class="card">
       <h2>Chat</h2>
       <p class="muted">
-        The chat pipeline lands in Tasks 2 (AMD chatbot) and 5 (hybrid retrieval with source
-        tags). This Task-1 skeleton verifies the stack wiring end to end.
+        Task 2 is live: the AMD chatbot answers with knowledge-graph citations on
+        <RouterLink to="/chat">the chat page</RouterLink>. Hybrid retrieval and source
+        tags for the other four diseases land in Task 5.
       </p>
     </section>
   </main>

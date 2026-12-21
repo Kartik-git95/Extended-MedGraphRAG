@@ -45,8 +45,17 @@ class Settings:
     weaviate_http_port: int = _int("WEAVIATE_HTTP_PORT", 8080)
     weaviate_grpc_port: int = _int("WEAVIATE_GRPC_PORT", 50051)
 
-    # --- LLM: one switch, two providers -------------------------------------
-    # "ollama" -> local/offline;  "groq" -> Groq free tier (OpenAI-compatible)
+    # --- Task 2 store / search / provider switches -------------------------
+    # "graphdb" | "rdflib": production RDF store vs dev in-process store
+    kg_store: str = os.getenv("KG_STORE", "rdflib").strip().lower()
+    # "weaviate" | "bm25_local": production BM25 service vs dev local index
+    entity_search: str = os.getenv("ENTITY_SEARCH", "bm25_local").strip().lower()
+    # artifacts written by scripts/build_graph.py (both modes read them)
+    kg_build_dir: Path = field(default_factory=lambda: Path())
+
+    # --- LLM: one switch, three providers -------------------------------------
+    # "mock" -> deterministic stub (sandbox/pytest); "ollama" -> local/offline;
+    # "groq" -> Groq free tier (OpenAI-compatible)
     llm_provider: str = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
     ollama_host: str = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
     llm_model: str = os.getenv("LLM_MODEL", "llama3.2:3b").strip()
@@ -86,6 +95,8 @@ class Settings:
     @property
     def llm(self) -> dict:
         """Resolved LLM settings for whichever provider is selected."""
+        if self.llm_provider == "mock":
+            return {"provider": "mock", "model": "mock-deterministic"}
         if self.llm_provider == "groq":
             if not self.groq_api_key:
                 raise ValueError("LLM_PROVIDER=groq but GROQ_API_KEY is not set (see .env.example)")
@@ -100,6 +111,7 @@ class Settings:
     def __post_init__(self) -> None:
         # frozen dataclass: fix the field defaults that need self
         object.__setattr__(self, "ontology_file", self.data_dir / "ontology" / "CausalAMD_ont.rdf")
+        object.__setattr__(self, "kg_build_dir", self.data_dir / "kg_build")
         self.spoke_cache_dir.mkdir(parents=True, exist_ok=True)
 
 

@@ -81,3 +81,31 @@ Started: 2026-12-21. This file is appended to at every task; hazards marked ⚠ 
 - Data copied from baseline into `data/`: ontology + legacy RDF, 5 relations JSONs (DeepSeek ct+pubs, GPT-3.5, GPT-4o-mini, Mistral), 6+4 benchmark JSONs (incl. `verified/`), 11 per-model CSV sets, 100-abstract sample. 49 MB.
 - **Erratum, same day, after the Task-1 report:** the compose file first shipped bound host port 8080 twice (see H14) and the report's URL table gave the UI as `localhost:8080`. Fixed: UI is `localhost:5173`; validator extended (see count below). Also corrected the frontend skeleton: the router's only route pointed back at `App.vue` with no `<RouterView>`; now `App.vue` is the shell and `HomeView` is a real route.
 - Dev-mode check (no Docker): FastAPI + Vite dev server started on the host and the UI loaded in the in-app browser.
+
+## H15. Baseline chatbot makes TWO LLM calls per question (not one)
+- The report/paper describe retrieve-then-generate; the actual baseline flow (`chat_core.py` + `rag_system.py`) is: (1) an LLM call that *summarises the retrieved relation list* into a paragraph, then (2) a second LLM call that answers using that summary inside the big AMD RESEARCH ASSISTANT prompt (8 principles + checklist).
+- **Impact:** latency/token cost per question is 2x what a naive reading suggests; Task 5/9 token-cost accounting must count both calls.
+- **Action (Task 2):** ported faithfully — `pipeline.answer()` performs both calls through the same provider.
+
+## H16. Baseline acronym map exists in TWO different sizes
+- `rag_system.py` (chat path) expands 13 acronyms; `disambiguation/disambiguation.py` (loading path) has a 16-entry `synonyms_map` (adds `namd`, `neovascular amd`). The paper says "15 entries".
+- **Impact:** minor; but quoting "~15" in the report should cite the 13-entry chat map as the operative one.
+- **Action (Task 2):** the pipeline ports the 13-entry chat map (`ACRONYMS` in `pipeline.py`); the loader ports the 16-entry map (kg_cleaning). Both sizes documented here.
+
+## H17. Baseline relation limits: 100 pairwise / 50 per entity — prompt size balloons
+- `retrieve_pairwise_relations` fetches up to 100 relations and `retrieve_individual_relations` up to 50 *per uncovered entity*; with ~20 BM25 entity hits a single question can assemble 150-240 numbered relations into the summary prompt (observed: 240 for the smoking question).
+- **Impact:** with Ollama llama3.2:3b this is a multi-thousand-token prompt per call (x2 calls, see H15). Cost metric in Task 9 must report tokens per question measured, not estimated.
+- **Action (Task 2):** kept the baseline limits faithfully (they define the reproduced behaviour); no truncation added.
+
+## H18. Weaviate chat path is NOT the GraphDB path
+- In the baseline, the chatbot's relations (and provenance, via `hasPublication`) come out of **Weaviate** (Entity/Relation/Publication collections with cross-references); GraphDB only serves the graph-explorer UI. The project report instead describes GraphDB as the chatbot's RDF store.
+- **Impact:** "reproduce the baseline" and "faithful to the report's architecture" pull in slightly different directions.
+- **Action (Task 2):** pipeline retrieves relations from the KG store (GraphDB/rdflib per the report's architecture) and entities via Weaviate/BM25 — both store adapters implement the same interface; the Weaviate Relation-collection path (`scripts/load_weaviate.py`) is provided too so either backend can be selected on the laptop.
+
+## Verification log (Task 2)
+- Graph build executed on the real shipped data (sandbox, Python 3.12 + rdflib 7.1.x): raw 12,712 → cleaned **12,245** (hard checks pass: 12 entity types, 8 relation types, 12,245/12,245 with `pub_id`); rdflib graph = 69,708 triples (incl. 103 ontology triples); 7,313 unique entities.
+- Pipeline acceptance (mock provider, dev store): 3 AMD questions answered; e.g. "Does smoking increase the risk of AMD?" -> 240 relations used, 240 citations, first citation `smoking --cause--> age-related macular degeneration (NCT00342251)`; latency 15-380 ms (first question includes spaCy model load).
+- pytest: 43 passed (cleaning rules incl. majority-vote typing; build integrity incl. rdflib provenance coverage = 1.0; BM25 + mocked Weaviate client; pipeline citations vs KG records; injection rejection; ollama/groq clients against mocked HTTP).
+- Frontend: `vite build` + `vue-tsc` type-check pass; ChatView added at `/chat`.
+- Dev-mode API check: `uvicorn main_api:app` + `POST /api/chat` returns answer+citations+meta; `/api/health` reports kg built (12,245) + modes.
+- UNVERIFIED-HERE (laptop-only): `docker compose up` 4-service boot, `build_graph.py --target graphdb` upload, `load_weaviate.py` ingest, real Ollama/Groq answers.

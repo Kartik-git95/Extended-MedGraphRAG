@@ -50,7 +50,35 @@ def repositories() -> dict:
         r.raise_for_status()
         return {"repositories": [
             {"id": repo.get("id"), "title": repo.get("title", ""),
-             "relations": None,  # counted by scripts/build_graph.py in Task 2
+             "relations": _graphdb_relation_count(repo.get("id", "")),
              } for repo in r.json()]}
     except Exception as exc:  # noqa: BLE001
         return {"error": str(exc), "repositories": []}, 502
+
+
+def _graphdb_relation_count(repo_id: str) -> int | None:
+    """RELATION count via SPARQL (0 when the repo is empty / unreachable)."""
+    import re
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", repo_id or ""):
+        return None
+    query = ("PREFIX ont: <http://www.semanticweb.org/lecualexandru/ontologies/2024/11/CausalAMD#> "
+             "SELECT (COUNT(?r) AS ?n) WHERE { ?r a ont:RELATION }")
+    try:
+        r = requests.post(f"{settings.graphdb_url}/repositories/{repo_id}",
+                          data={"query": query},
+                          headers={"Accept": "application/sparql-results+json"}, timeout=10)
+        r.raise_for_status()
+        return int(r.json()["results"]["bindings"][0]["n"]["value"])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+@app.get("/api/graph/kg-summary")
+def kg_summary() -> dict:
+    """Summary of the locally built KG (written by scripts/build_graph.py)."""
+    path = settings.kg_build_dir / "build_summary.json"
+    if not path.exists():
+        return {"built": False,
+                "error": "no build artifacts — run scripts/build_graph.py"}, 404
+    import json
+    return {"built": True, **json.loads(path.read_text())}
