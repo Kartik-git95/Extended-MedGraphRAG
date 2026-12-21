@@ -1,0 +1,105 @@
+# Hybrid KG-RAG ophthalmology QA — local stack.
+#
+#   cp .env.example .env   (fill GROQ_API_KEY if you want the online provider)
+#   docker compose up --build
+#
+# Four services (per the project spec): graphdb, weaviate, backend, frontend.
+# Ollama is expected on the HOST (not a container) — backend reaches it through
+# host.docker.internal, which this file maps to the host gateway for Linux too.
+
+name: hybrid-kg-rag
+
+services:
+  # --- RDF store: CausalAMD graph with prov:wasDerivedFrom provenance -------
+  graphdb:
+    image: ontotext/graphdb:10.8.0
+    container_name: kg-rag-graphdb
+    ports:
+      - "7200:7200"
+    environment:
+      # 10.x image entrypoint appends these to the java launcher
+      GDB_JAVA_OPTS: "-Xmx2g -Xms512m"
+    volumes:
+      # 10.x layout: repositories live under /opt/graphdb/home (pre-12 path)
+      - graphdb-data:/opt/graphdb/home/data
+    healthcheck:
+      # 10.x image ships curl (verified in the Ontotext-AD/graphdb-docker 10.x Dockerfile)
+      test: ["CMD-SHELL", "curl -sf http://localhost:7200/repositories || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    restart: unless-stopped
+
+  # --- entity search: BM25 only, vectorizer disabled ------------------------
+  weaviate:
+    image: cr.weaviate.io/semitechnologies/weaviate:1.28.2
+    container_name: kg-rag-weaviate
+    command: ["--host", "0.0.0.0", "--port", "8080", "--scheme", "http"]
+    ports:
+      - "8080:8080"     # Weaviate owns host 8080 (matches WEAVIATE_HTTP_PORT default)
+      - "50051:50051"
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      DEFAULT_VECTORIZER_MODULE: none   # not deprecated until v1.40; we pin 1.28.2
+      ENABLE_MODULES: ""
+      CLUSTER_HOSTNAME: node1
+    volumes:
+      - weaviate-data:/var/lib/weaviate
+    restart: unless-stopped
+
+  # --- Flask graph-admin :5555 + FastAPI chat/hybrid :8000 -------------------
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: kg-rag-backend
+    ports:
+      - "5555:5555"
+      - "8000:8000"
+    environment:
+      GRAPHDB_URL: http://graphdb:7200
+      WEAVIATE_HOST: weaviate
+      WEAVIATE_HTTP_PORT: 8080
+      WEAVIATE_GRPC_PORT: 50051
+      # One-switch LLM: "ollama" (offline) | "groq" (free tier, needs GROQ_API_KEY)
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2:3b}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.1-8b-instant}
+      SPOKE_BASE_URL: ${SPOKE_BASE_URL:-https://spoke.rbvi.ucsf.edu}
+      SPOKE_IP_OVERRIDE: ${SPOKE_IP_OVERRIDE:-}
+      SPOKE_CACHE_DIR: /app/data/spoke_cache
+      ROUTER_CONFIDENCE_THRESHOLD: ${ROUTER_CONFIDENCE_THRESHOLD:-0.55}
+    volumes:
+      - ./data:/app/data
+      - ./scripts/spoke_cache:/app/data/spoke_cache
+    depends_on:
+      graphdb:
+        condition: service_healthy
+      weaviate:
+        condition: service_started
+    extra_hosts:
+      # lets the container reach Ollama running on the host (Linux included)
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # --- Vue 3 + Vite + TypeScript app, served by nginx with /api proxy --------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kg-rag-frontend
+    ports:
+      # 5173, same port as `npm run dev`. NOT 8080: that host port belongs to Weaviate.
+      - "5173:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  graphdb-data:
+  weaviate-data:

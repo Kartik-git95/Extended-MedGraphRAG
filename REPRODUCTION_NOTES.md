@@ -1,0 +1,83 @@
+# Reproduction Notes — hazards found while reproducing the LLMKGraph baseline
+
+Project: Hybrid KG-RAG for 5 ophthalmology diseases (Phase 1).
+Baseline: **AlexLecu/LLMKGraph** @ `d886479` (main, 2026-10-19), MIT, exactly 114 commits — matches the paper's claim (Lecu, Groza & Hawizy, IEEE Access 2025, DOI 10.1109/ACCESS.2025.3643370).
+Started: 2026-12-21. This file is appended to at every task; hazards marked ⚠ UNVERIFIED could not be confirmed without Docker.
+
+## H1. Baseline repository identification — resolved
+- The project brief left the baseline URL as a `[PASTE ...]` placeholder; the report PDF only linked the *competing* repo (BaranziniLab/KG_RAG).
+- Identified via web search + GitHub API: `AlexLecu/LLMKGraph`, license SPDX `MIT`, 114 commits, default branch `main`, 37 stars. CITATION.cff matches the paper authors.
+- **Impact:** none after resolution. **Action:** pinned to commit `d886479` for everything below.
+
+## H2. Ontology counts in the report do not match the shipped ontology — CONFIRMED MISMATCH
+- Report/task spec: "CausalAMD ontology (30 classes, 26 object properties)".
+- Shipped `data/CausalAMD_ont.rdf`: **15 owl:Class + 13 owl:ObjectProperty** (12 entity classes + Entity/RELATION/PUBLICATION; 8 causal relations + relation_subject/predicate/object).
+- Shipped `data/amd_repo.rdf` is even smaller and legacy: different namespace (`untitled-ontology-6`), ~294 direct triples, **no `ont:RELATION` reification and no `prov:wasDerivedFrom`** (grep count: 0).
+- **Impact:** our `scripts/build_graph.py` must count/verify against the *shipped* 15/13 ontology; the report figure needs correction or a source for the 30/26 numbers. **Action:** build script validates against the shipped RDF; discrepancy recorded here and in the report errata.
+
+## H3. README quick-start loads the WRONG graph — CONFIRMED MISMATCH
+- README says: create repo `amd_repo`, import `data/amd_repo.rdf` → but that file is the legacy export above (~294 triples, another namespace), not the 12,245-relation graph.
+- The real data path is `deploy/server/load_graphdb.py`: create repo + ontology, then load `Extracted_Relations/2025-03-12/Deepseek_V3_Relations_{ct,pubs}.json` through `add_bulk_relations_to_kg` (reified RELATION nodes + provenance, cleaned by `refine_relations`).
+- The chatbot's Weaviate is likewise built from those two JSONs (`deploy/chatbot/start.sh`), not from `amd_repo.rdf`.
+- **Action:** our Task-2 build script follows the load_graphdb.py path (JSON → clean → SPARQL INSERT with provenance). README hazard documented.
+
+## H4. Baseline deps use `>=` minimum pins only — reproducibility risk
+- `backend/requirements.txt` pins nothing exactly (e.g. `flask>=3.1.3,<4`, `spacy>=3.7.0,<4`). Comment in-file says this is deliberate for Dependabot.
+- **Impact:** `pip install -r` today resolves a different environment than the authors' (already visible: baseline allows spaCy 3.7→3.8, openai 2.5→4).
+- **Action:** we ship `requirements.lock.txt` (exact freeze, 91 packages incl. sha256-pinned `en_core_web_sm` wheel) generated on Python 3.11.9; `requirements.txt` keeps the ranges as source of truth.
+
+## H5. GraphDB 10.8 Docker image specifics — partially UNVERIFIED ⚠
+- Tag `ontotext/graphdb:10.8.0` verified on Docker Hub (published 2024-11-11, amd64+arm64).
+- Official 10.8 doc pages for docker specifics are 404 (`/documentation/10.8/docker.html`); the current [graphdb-docker repo](https://github.com/Ontotext-AD/graphdb-docker) documents **GraphDB 12 only** and its MIGRATION.md confirms the pre-12 layout: install `/opt/graphdb/dist`, home `/opt/graphdb/home`, **data `/opt/graphdb/home/data`** (used by our volume mount), root user, import dir `/root/graphdb-import`.
+- The 10.x branch Dockerfile (eclipse-temurin:11-jdk-alpine) installs **curl + wget** → healthcheck with curl is safe on 10.8. Entrypoint is `/opt/graphdb/dist/bin/graphdb` with CMD args appended → compose `command:`/env `GDB_JAVA_OPTS` appending behaviour taken from there.
+- **UNVERIFIED:** whether GraphDB 10.8 Free requires clicking "Accept" in the Workbench EULA on first start and whether REST/SPARQL work before that. Docs reachable (licensing.html) do not say. **Action:** treat first GraphDB start as manual: open http://localhost:7200 and accept if prompted; `/rest/repositories` is used by scripts with a retry loop.
+
+## H6. Weaviate version and BM25 config
+- Image `semitechnologies/weaviate:1.28.2` manifest verified reachable (HTTP 200) — matches baseline pin (their `docker-compose-weaviate.yml` and chatbot Dockerfile ARG).
+- Baseline README §Technologies says "text2vec-transformers" but their production chatbot sets `DEFAULT_VECTORIZER_MODULE: none` + `ENABLE_MODULES: ''` (BM25 only) — the README is misleading; our stack is BM25-only per the paper/deploy reality and the project spec.
+- `DEFAULT_VECTORIZER_MODULE` is deprecated/ignored from Weaviate v1.40 (docs) — harmless at 1.28.2; recorded so nobody "upgrades" Weaviate casually.
+
+## H7. Baseline chatbot answers carry no citations — gap we must fill
+- `rag_system.py` fetches publication references (`hasPublication`) but discards them; the prompt (`backend/prompts.py`) asks for a bare summary. The Vue chat shows no source links even though every relation has `pub_id` provenance.
+- Also: baseline makes **two LLM calls per question** (context summarisation + final answer via `generate_chat_prompt`).
+- **Action (Phase 1):** our chat API returns answer + structured `sources` (per-relation `pub_id` links); Task 2 wires it, Task 5 keeps source tags through the hybrid merge.
+
+## H8. Baseline input sanitiser can reject legitimate questions
+- `sanitize_input` hard-drops >500-char questions and pattern-blocks words like "verbatim", "STAN", "DAN" (case-insensitive, e.g. a question quoting a guideline could trip `verbatim`). Frontend enforces 500 chars too (MAX_CHARS).
+- **Action:** we keep the 500-char cap (spec-compatible) but the Phase-1 rejection list is the same as baseline for reproduction fidelity; revisit in Phase 2.
+
+## H9. Evaluation CSVs vs "8 models × 4 question types = 32 cells"
+- Repo ships per-model CSVs for **11** model folders (GPT-5-mini, Gemma-1B/4B/12B, LLama-3B/8B/70B, Mistral-7B, Mistral-8x7B, Qwen3-3B, SmolLM3-3B), each with `1hop/2hop × MCQ/true_and_false`.
+- README's table shows only **7** models on 1-hop; paper reportedly claims 8 models. The mapping CSV-folder → paper-model must be fixed in Task 3 (e.g. "LLama-3B" = Llama 3.2-3B).
+- Verified benchmark JSONs ship only for MCQ + true/false (no open-ended in `verified/`).
+- **Action:** Task 3 computes all cells for all 11 folders, flags any cell ±0.02 from the paper's published value (paper table to be transcribed into the script), and reports which folders are excluded from the paper's 8.
+
+## H10. SPOKE DNS failure on some resolvers — CONFIRMED environmental hazard
+- `spoke.rbvi.ucsf.edu` failed DNS via the local ISP resolver (Kerala Vision `dnsknr.keralavision`) but resolves via 8.8.8.8/1.1.1.1 → CNAME `spoke.cgl.ucsf.edu` → 169.230.27.11.
+- API reachable when the name resolves (HTTPS 404 on `/api/v1/` root is expected — no handler there).
+- **Action:** all SPOKE code accepts `SPOKE_IP_OVERRIDE` (requests `--resolve`-style pinning) and caches every response on disk; cache doubles as the offline snapshot.
+
+## H11. Baseline ships no pytest suite; CI is import-only
+- Baseline CI byte-compiles and imports `app` (plus frontend build). No unit tests anywhere.
+- **Action:** our project adds pytest for router/backends/cache/merge (Task 5) — a deliberate addition, not baseline parity.
+
+## H12. Full 5,000-abstract corpus not redistributed
+- Only `data/abstracts_with_id.json` (100 abstracts sample) ships; the 5,000-abstract Dimensions corpus and the 100 clinical-trial texts do not. Relations JSONs are redistributable (repo license note: research use).
+- **Impact:** we can rebuild the *graph* exactly (from relations) but cannot re-run the *extraction* stage. Documented; extraction re-run is out of Phase-1 scope.
+
+## H13. Docker Desktop absent on the target laptop (Task-1 environment)
+- `docker`/`docker compose` not installed (checked PATH + `C:\Program Files\Docker`); WSL2 Ubuntu distro exists but stopped; `winget` available.
+- **Action:** README gives `winget install Docker.DockerDesktop` + WSL2 setup; all Task-1 artefacts were validated statically (YAML/structure/doctor) because no Docker engine exists in this build environment. Marked UNVERIFIED-HERE wherever only a real `docker compose up` can confirm.
+
+## H14. Host port 8080 is claimed twice — in the baseline AND in our first compose draft
+- Baseline: its Vue frontend container publishes `8080:8080` (`docker-compose.yml`, `vuejs-app`) and its Weaviate publishes `${WEAVIATE_HTTP_PORT:-8080}:8080` (`backend/weaviate_rag/docker-compose-weaviate.yml`). The chat page needs BOTH stacks running, so on one machine they collide unless `WEAVIATE_HTTP_PORT=8081` is set — that override is documented only in a comment inside the weaviate compose file.
+- Ours: the compose file shipped with the first Task-1 report repeated the mistake (`weaviate` and `frontend` both `"8080:8080"`). Found when the UI was opened; Docker would have refused the second binding at `up`. The 25 static checks did not look for duplicate host ports.
+- **Action:** frontend is on **5173** everywhere (container nginx + `npm run dev`); Weaviate keeps 8080. `validate_compose.py` now fails on any host port bound by two services and checks nginx listens on the published container port.
+
+## Verification log (Task 1)
+- Baseline clone: 347 tracked files; `git rev-list --count HEAD` = 114; MIT LICENSE present.
+- **12,245-relation claim CONFIRMED** by running the baseline's own `refine_relations` on the shipped JSONs: raw 12,712 (1,414 clinical trials + 11,298 publications) → cleaned 12,245 (dedup + name normalisation + majority-vote typing), 12,245/12,245 carry `pub_id` provenance; entity types used = 12 (matches paper), relation types used = 8 (matches paper). Type histogram: disease 8,790 · treatment 3,720 · biomarker 2,813 · symptom 2,571 · body_part 1,927 · risk_factor 1,241 · test 1,194 · gene 915 · complication 741 · progression 373 · prognosis 188 · comorbidity 17.
+- Python 3.11.9 venv created; all 91 locked packages installed and import-smoke-tested (spacy en_core_web_sm parses noun chunks; sklearn TF-IDF+LR; weaviate-client 4.25.1; rdflib 7.6.0; fastapi; openai 3.74.1; ollama 0.6.5).
+- Data copied from baseline into `data/`: ontology + legacy RDF, 5 relations JSONs (DeepSeek ct+pubs, GPT-3.5, GPT-4o-mini, Mistral), 6+4 benchmark JSONs (incl. `verified/`), 11 per-model CSV sets, 100-abstract sample. 49 MB.
+- **Erratum, same day, after the Task-1 report:** the compose file first shipped bound host port 8080 twice (see H14) and the report's URL table gave the UI as `localhost:8080`. Fixed: UI is `localhost:5173`; validator extended (see count below). Also corrected the frontend skeleton: the router's only route pointed back at `App.vue` with no `<RouterView>`; now `App.vue` is the shell and `HomeView` is a real route.
+- Dev-mode check (no Docker): FastAPI + Vite dev server started on the host and the UI loaded in the in-app browser.

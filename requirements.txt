@@ -1,0 +1,42 @@
+# Hybrid KG-RAG ophthalmology QA - Python 3.11 backend dependencies.
+#
+# This file starts as RANGES. The install step (scripts/setup_venv.sh / README)
+# resolves them once and rewrites the pins block below with the exact versions
+# that were installed, so the reproduction is frozen from then on.
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+flask>=3.1,<4
+flask-cors>=6,<7
+# Production WSGI server for the Flask graph API inside the Linux container.
+# (gunicorn does not run on Windows; there `flask run` is used instead.)
+gunicorn>=23,<29
+
+# --- LLM providers (both supported from day one; selected by LLM_PROVIDER) ---
+# Ollama (local, offline) and any OpenAI-compatible endpoint (Groq free tier).
+ollama>=0.4,<1
+openai>=2.5,<4
+
+# --- Query analysis (spaCy en_core_web_sm; model wheel pinned below) ---
+# Upper bound <3.9 keeps spaCy inside the model's compatibility window.
+spacy>=3.8,<3.9
+
+# --- Entity search: Weaviate v4 client, BM25 only (vectorizer disabled) ---
+weaviate-client>=4.10.4,<5
+
+# --- RDF: parse the CausalAMD ontology, build/validate triples ---
+rdflib>=7.1.3,<8
+
+# --- Retrieval, disease router, merge logic, verification tables ---
+scikit-learn>=1.6,<2
+networkx>=3.4
+numpy>=1.26
+pandas>=2.2,<4
+
+# --- HTTP, config, tests ---
+requests>=2.31,<3
+python-dotenv>=1.0,<2
+PyYAML>=6,<7
+pytest>=8
+
+# spaCy model pinned to the matching spaCy minor series (see spaCy range above).
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
