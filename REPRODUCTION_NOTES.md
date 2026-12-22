@@ -102,6 +102,22 @@ Started: 2026-12-21. This file is appended to at every task; hazards marked ⚠ 
 - **Impact:** "reproduce the baseline" and "faithful to the report's architecture" pull in slightly different directions.
 - **Action (Task 2):** pipeline retrieves relations from the KG store (GraphDB/rdflib per the report's architecture) and entities via Weaviate/BM25 — both store adapters implement the same interface; the Weaviate Relation-collection path (`scripts/load_weaviate.py`) is provided too so either backend can be selected on the laptop.
 
+## H19. The paper's accuracy numbers are NOT recomputable from the shipped CSVs for 5 of 8 models — CONFIRMED, cause identified
+- The paper (IEEE Access vol. 13, 2025, Table 1 p. 210635 + narrative) reports baseline/RAG accuracies for 8 models. Recomputing from the shipped per-question CSVs (`data/benchmark/per_model/`, checksum-identical to the baseline's committed `data/` copies) reproduces the paper **exactly** for LLama3.2-3B (all 8 quoted values), SmolLM3-3B (78.3/85.1 overall; 95.6/78.2 1-hop TF) and Qwen3-3B (89.1/84.0 to rounding) — and diverges for **Mistral-7B (+6.05pp baseline overall), Mixtral-8x7B (−3.29pp RAG), LLama3.1-8B (+4.65/+6.50pp), LLama3.3-70B (+5.80/+6.45pp)**, plus Mistral-7B 2-hop MCQ baseline **+16.6pp** (61.6% vs the paper's 45.0%).
+- Cause found in the baseline's own committed notebook (`overall_evaluation_verified.ipynb`, executed outputs included): its `csv_paths` point to **`<model>/verified/data/*.csv` — a post-verification revision that was NEVER committed** — for exactly those 5 folders, and to the committed `<model>/data/*.csv` for the others. The split is perfect: committed-CSV models reproduce notebook + paper; `verified/`-revision models diverge (GPT-5-mini and Mistral-7B land inside ±2pp by coincidence).
+- **Impact:** the accuracy table in the user's report must be quoted as "recomputed from the shipped CSVs" and must not claim to confirm the paper's 5-model numbers. Task 5/9 must not tune anything against the paper's cell values.
+- **Action (Task 3):** `scripts/verify_accuracy.py` recomputes everything, flags per spec, and `tests/test_verify_accuracy.py` guards the divergence pattern (if the baseline ever commits the `verified/` revisions and the data is re-synced, the guard test fails and forces a re-review).
+
+## H20. Model-set drift: paper 8, committed notebook 9, repo ships 11
+- Paper Table 1: LLama3.2-3B, LLama3.1-8B, LLama3.3-70B, Mistral-7B, Mixtral-8x7B, GPT-5-mini, Qwen3-3B, SmolLM3-3B — **no Gemma**.
+- The committed executed notebook analyses 9 models: the three Gemma folders (Gemma-1B/4B/12B) instead of Qwen3-3B/SmolLM3-3B. The repo ships 11 folders (union of both).
+- Per-cell reference numbers exist in the paper for only **7 of the 32 cells**; the rest can only be checked via Table 1 overall averages. The three Gemma folders are evaluated and reported in section E of the Task 3 output but are absent from the paper.
+- **Action:** Task 3 verifies all 11 folders, treats Gemma as notebook-only evidence, and fixes the folder→paper-name mapping (LLama-3B = Llama 3.2-3B, LLama-8B = Llama 3.1-8B, LLama-70B = Llama 3.3-70B, Mistral-8x7B = Mixtral-8x7B) in the script constants.
+
+## H21. The paper quotes some per-cell numbers at integer precision
+- Narrative: "an increase in accuracy from 61% to 69%" for LLama3.2-3B 2-hop MCQ — the shipped data gives 61.4% → 69.4%. Consistent with rounding, NOT a discrepancy; quoting rules must respect each number's printed precision (0.1pp vs 1pp).
+- **Action:** `PAPER_NARRATIVE` in verify_accuracy.py carries a `precision` field per quote; the ±0.02 flag uses the fraction threshold as specified, while "verified exactly" requires matching within the printed precision. 
+
 ## Verification log (Task 2)
 - Graph build executed on the real shipped data (sandbox, Python 3.12 + rdflib 7.1.x): raw 12,712 → cleaned **12,245** (hard checks pass: 12 entity types, 8 relation types, 12,245/12,245 with `pub_id`); rdflib graph = 69,708 triples (incl. 103 ontology triples); 7,313 unique entities.
 - Pipeline acceptance (mock provider, dev store): 3 AMD questions answered; e.g. "Does smoking increase the risk of AMD?" -> 240 relations used, 240 citations, first citation `smoking --cause--> age-related macular degeneration (NCT00342251)`; latency 15-380 ms (first question includes spaCy model load).
@@ -109,3 +125,11 @@ Started: 2026-12-21. This file is appended to at every task; hazards marked ⚠ 
 - Frontend: `vite build` + `vue-tsc` type-check pass; ChatView added at `/chat`.
 - Dev-mode API check: `uvicorn main_api:app` + `POST /api/chat` returns answer+citations+meta; `/api/health` reports kg built (12,245) + modes.
 - UNVERIFIED-HERE (laptop-only): `docker compose up` 4-service boot, `build_graph.py --target graphdb` upload, `load_weaviate.py` ingest, real Ollama/Groq answers.
+
+## Verification log (Task 3)
+- `scripts/verify_accuracy.py` executed on the real CSVs: 44 cells, **21,994 valid questions** (22,000 − 6 NaN pairs); the 9-model subset total matches the notebook's committed 17,994 exactly, proving identical data + NaN handling.
+- All 44 CSVs md5-checked against `AlexLecu/LLMKGraph` @ `d886479` (`backend/evaluation/evaluation_notebooks/evaluation_results/<model>/data/`) — **identical**.
+- vs paper Table 1 (16 comparisons): 6 exact to the paper's 0.1pp rounding, 4 inside ±2pp, **6 flagged** (all in the 4 `verified/`-revision models). vs paper narrative (14 comparisons): 12 match (6 exactly), **2 flagged** (Mistral-7B 2-hop MCQ). Full tables: `data/benchmark/accuracy_verification.md` + `.json`.
+- Formula cross-check vs the notebook's executed TABLE 1: ≤0.07pp for all 4 committed-CSV models — the ported metric is provably the baseline's own.
+- pytest: **64 passed** (43 Task 2 + 21 Task 3). pandas in the venv required a pin to 2.2.3 — pandas 3.1.2 resolved by the `>=2.2,<4` range and installed broken (empty namespace package); revisit that range before the laptop install.
+- Artifacts committed: `data/benchmark/accuracy_verification.{md,json}` (generated, re-runnable in ~2 s).

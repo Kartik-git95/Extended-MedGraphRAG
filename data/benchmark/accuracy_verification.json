@@ -1,0 +1,742 @@
+{
+  "cells": {
+    "Mistral-7B": {
+      "paper_name": "Mistral-7B",
+      "folder": "Mistral-7B",
+      "cells": {
+        "TF-1hop": {
+          "rag_pct": 91.8,
+          "baseline_pct": 90.6,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-1hop": {
+          "rag_pct": 62.8,
+          "baseline_pct": 44.6,
+          "valid": 500,
+          "total": 500
+        },
+        "TF-2hop": {
+          "rag_pct": 87.8,
+          "baseline_pct": 89.8,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-2hop": {
+          "rag_pct": 79.0,
+          "baseline_pct": 61.6,
+          "valid": 500,
+          "total": 500
+        }
+      },
+      "overall_rag_pct": 80.35,
+      "overall_baseline_pct": 71.65,
+      "valid_total": 2000
+    },
+    "LLama-3B": {
+      "paper_name": "LLama3.2-3B",
+      "folder": "LLama-3B",
+      "cells": {
+        "TF-1hop": {
+          "rag_pct": 91.2,
+          "baseline_pct": 80.4,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-1hop": {
+          "rag_pct": 86.4,
+          "baseline_pct": 66.2,
+          "valid": 500,
+          "total": 500
+        },
+        "TF-2hop": {
+          "rag_pct": 85.8,
+          "baseline_pct": 81.6,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-2hop": {
+          "rag_pct": 69.4,
+          "baseline_pct": 61.4,
+          "valid": 500,
+          "total": 500
+        }
+      },
+      "overall_rag_pct": 83.2,
+      "overall_baseline_pct": 72.4,
+      "valid_total": 2000
+    },
+    "SmolLM3-3B": {
+      "paper_name": "SmolLM3-3B",
+      "folder": "SmolLM3-3B",
+      "cells": {
+        "TF-1hop": {
+          "rag_pct": 95.6,
+          "baseline_pct": 78.2,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-1hop": {
+          "rag_pct": 89.2,
+          "baseline_pct": 83.8,
+          "valid": 500,
+          "total": 500
+        },
+        "TF-2hop": {
+          "rag_pct": 78.0,
+          "baseline_pct": 75.2,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-2hop": {
+          "rag_pct": 77.6,
+          "baseline_pct": 76.0,
+          "valid": 500,
+          "total": 500
+        }
+      },
+      "overall_rag_pct": 85.1,
+      "overall_baseline_pct": 78.3,
+      "valid_total": 2000
+    },
+    "Mistral-8x7B": {
+      "paper_name": "Mixtral-8x7B",
+      "folder": "Mistral-8x7B",
+      "cells": {
+        "TF-1hop": {
+          "rag_pct": 90.8,
+          "baseline_pct": 89.6,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-1hop": {
+          "rag_pct": 87.4,
+          "baseline_pct": 84.2,
+          "valid": 500,
+          "total": 500
+        },
+        "TF-2hop": {
+          "rag_pct": 86.87,
+          "baseline_pct": 81.62,
+          "valid": 495,
+          "total": 500
+        },
+        "MCQ-2hop": {
+          "rag_pct": 77.8,
+          "baseline_pct": 74.6,
+          "valid": 500,
+          "total": 500
+        }
+      },
+      "overall_rag_pct": 85.71,
+      "overall_baseline_pct": 82.51,
+      "valid_total": 1995
+    },
+    "Qwen3-3B": {
+      "paper_name": "Qwen3-3B",
+      "folder": "Qwen3-3B",
+      "cells": {
+        "TF-1hop": {
+          "rag_pct": 90.6,
+          "baseline_pct": 83.8,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-1hop": {
+          "rag_pct": 91.2,
+          "baseline_pct": 85.4,
+          "valid": 500,
+          "total": 500
+        },
+        "TF-2hop": {
+          "rag_pct": 88.8,
+          "baseline_pct": 81.4,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-2hop": {
+          "rag_pct": 85.6,
+          "baseline_pct": 85.6,
+          "valid": 500,
+          "total": 500
+        }
+      },
+      "overall_rag_pct": 89.05,
+      "overall_baseline_pct": 84.05,
+      "valid_total": 2000
+    },
+    "LLama-70B": {
+      "paper_name": "LLama3.3-70B",
+      "folder": "LLama-70B",
+      "cells": {
+        "TF-1hop": {
+          "rag_pct": 97.6,
+          "baseline_pct": 97.8,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-1hop": {
+          "rag_pct": 94.0,
+          "baseline_pct": 95.0,
+          "valid": 500,
+          "total": 500
+        },
+        "TF-2hop": {
+          "rag_pct": 88.0,
+          "baseline_pct": 87.0,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-2hop": {
+          "rag_pct": 82.2,
+          "baseline_pct": 80.2,
+          "valid": 500,
+          "total": 500
+        }
+      },
+      "overall_rag_pct": 90.45,
+      "overall_baseline_pct": 90.0,
+      "valid_total": 2000
+    },
+    "GPT-5-mini": {
+      "paper_name": "GPT-5-mini",
+      "folder": "GPT-5-mini",
+      "cells": {
+        "TF-1hop": {
+          "rag_pct": 98.0,
+          "baseline_pct": 97.2,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-1hop": {
+          "rag_pct": 92.0,
+          "baseline_pct": 95.6,
+          "valid": 500,
+          "total": 500
+        },
+        "TF-2hop": {
+          "rag_pct": 90.8,
+          "baseline_pct": 90.4,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-2hop": {
+          "rag_pct": 80.6,
+          "baseline_pct": 84.6,
+          "valid": 500,
+          "total": 500
+        }
+      },
+      "overall_rag_pct": 90.35,
+      "overall_baseline_pct": 91.95,
+      "valid_total": 2000
+    },
+    "LLama-8B": {
+      "paper_name": "LLama3.1-8B",
+      "folder": "LLama-8B",
+      "cells": {
+        "TF-1hop": {
+          "rag_pct": 95.2,
+          "baseline_pct": 93.4,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-1hop": {
+          "rag_pct": 90.0,
+          "baseline_pct": 86.2,
+          "valid": 500,
+          "total": 500
+        },
+        "TF-2hop": {
+          "rag_pct": 82.2,
+          "baseline_pct": 88.4,
+          "valid": 500,
+          "total": 500
+        },
+        "MCQ-2hop": {
+          "rag_pct": 80.2,
+          "baseline_pct": 81.0,
+          "valid": 500,
+          "total": 500
+        }
+      },
+      "overall_rag_pct": 86.9,
+      "overall_baseline_pct": 87.25,
+      "valid_total": 2000
+    }
+  },
+  "comparisons": {
+    "paper_table1_overall": [
+      {
+        "folder": "Mistral-7B",
+        "condition": "baseline",
+        "recomputed_pct": 71.65,
+        "reference_pct": 65.6,
+        "diff_pp": 6.05,
+        "flag": true,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "Mistral-7B",
+        "condition": "rag",
+        "recomputed_pct": 80.35,
+        "reference_pct": 79.4,
+        "diff_pp": 0.95,
+        "flag": false,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "LLama-3B",
+        "condition": "baseline",
+        "recomputed_pct": 72.4,
+        "reference_pct": 72.4,
+        "diff_pp": -0.0,
+        "flag": false,
+        "match_to_rounding": true
+      },
+      {
+        "folder": "LLama-3B",
+        "condition": "rag",
+        "recomputed_pct": 83.2,
+        "reference_pct": 83.2,
+        "diff_pp": -0.0,
+        "flag": false,
+        "match_to_rounding": true
+      },
+      {
+        "folder": "SmolLM3-3B",
+        "condition": "baseline",
+        "recomputed_pct": 78.3,
+        "reference_pct": 78.3,
+        "diff_pp": 0.0,
+        "flag": false,
+        "match_to_rounding": true
+      },
+      {
+        "folder": "SmolLM3-3B",
+        "condition": "rag",
+        "recomputed_pct": 85.1,
+        "reference_pct": 85.1,
+        "diff_pp": 0.0,
+        "flag": false,
+        "match_to_rounding": true
+      },
+      {
+        "folder": "Mistral-8x7B",
+        "condition": "baseline",
+        "recomputed_pct": 82.51,
+        "reference_pct": 83.1,
+        "diff_pp": -0.59,
+        "flag": false,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "Mistral-8x7B",
+        "condition": "rag",
+        "recomputed_pct": 85.71,
+        "reference_pct": 89.0,
+        "diff_pp": -3.29,
+        "flag": true,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "Qwen3-3B",
+        "condition": "baseline",
+        "recomputed_pct": 84.05,
+        "reference_pct": 84.0,
+        "diff_pp": 0.05,
+        "flag": false,
+        "match_to_rounding": true
+      },
+      {
+        "folder": "Qwen3-3B",
+        "condition": "rag",
+        "recomputed_pct": 89.05,
+        "reference_pct": 89.1,
+        "diff_pp": -0.05,
+        "flag": false,
+        "match_to_rounding": true
+      },
+      {
+        "folder": "LLama-70B",
+        "condition": "baseline",
+        "recomputed_pct": 90.0,
+        "reference_pct": 84.2,
+        "diff_pp": 5.8,
+        "flag": true,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "LLama-70B",
+        "condition": "rag",
+        "recomputed_pct": 90.45,
+        "reference_pct": 84.0,
+        "diff_pp": 6.45,
+        "flag": true,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "GPT-5-mini",
+        "condition": "baseline",
+        "recomputed_pct": 91.95,
+        "reference_pct": 91.4,
+        "diff_pp": 0.55,
+        "flag": false,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "GPT-5-mini",
+        "condition": "rag",
+        "recomputed_pct": 90.35,
+        "reference_pct": 90.8,
+        "diff_pp": -0.45,
+        "flag": false,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "LLama-8B",
+        "condition": "baseline",
+        "recomputed_pct": 87.25,
+        "reference_pct": 82.6,
+        "diff_pp": 4.65,
+        "flag": true,
+        "match_to_rounding": false
+      },
+      {
+        "folder": "LLama-8B",
+        "condition": "rag",
+        "recomputed_pct": 86.9,
+        "reference_pct": 80.4,
+        "diff_pp": 6.5,
+        "flag": true,
+        "match_to_rounding": false
+      }
+    ],
+    "paper_narrative_per_cell": [
+      {
+        "folder": "LLama-3B",
+        "cell": "TF-1hop",
+        "quote": "without context achieves 80.4% accuracy, which increases to 91.2% with RAG",
+        "paper_precision_pp": 0.1,
+        "baseline": {
+          "recomputed_pct": 80.4,
+          "reference_pct": 80.4,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 91.2,
+          "reference_pct": 91.2,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      },
+      {
+        "folder": "LLama-3B",
+        "cell": "TF-2hop",
+        "quote": "improvement in accuracy from 81.6% to 85.8%",
+        "paper_precision_pp": 0.1,
+        "baseline": {
+          "recomputed_pct": 81.6,
+          "reference_pct": 81.6,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 85.8,
+          "reference_pct": 85.8,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      },
+      {
+        "folder": "LLama-3B",
+        "cell": "MCQ-1hop",
+        "quote": "improved by 20.2 percentage points on 1-hop MCQ (66.2% to 86.4%)",
+        "paper_precision_pp": 0.1,
+        "baseline": {
+          "recomputed_pct": 66.2,
+          "reference_pct": 66.2,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 86.4,
+          "reference_pct": 86.4,
+          "diff_pp": -0.0,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      },
+      {
+        "folder": "LLama-3B",
+        "cell": "MCQ-2hop",
+        "quote": "Fig. 5h shows an increase in accuracy from 61% to 69% (integer-rounded)",
+        "paper_precision_pp": 1.0,
+        "baseline": {
+          "recomputed_pct": 61.4,
+          "reference_pct": 61.0,
+          "diff_pp": 0.4,
+          "flag": false,
+          "match_to_rounding": false
+        },
+        "rag": {
+          "recomputed_pct": 69.4,
+          "reference_pct": 69.0,
+          "diff_pp": 0.4,
+          "flag": false,
+          "match_to_rounding": false
+        }
+      },
+      {
+        "folder": "Mistral-7B",
+        "cell": "MCQ-1hop",
+        "quote": "1-hop MCQ from 44.6% to 62.8%",
+        "paper_precision_pp": 0.1,
+        "baseline": {
+          "recomputed_pct": 44.6,
+          "reference_pct": 44.6,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 62.8,
+          "reference_pct": 62.8,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      },
+      {
+        "folder": "Mistral-7B",
+        "cell": "MCQ-2hop",
+        "quote": "2-hop MCQ improved from 45.0% to 76.0%",
+        "paper_precision_pp": 0.1,
+        "baseline": {
+          "recomputed_pct": 61.6,
+          "reference_pct": 45.0,
+          "diff_pp": 16.6,
+          "flag": true,
+          "match_to_rounding": false
+        },
+        "rag": {
+          "recomputed_pct": 79.0,
+          "reference_pct": 76.0,
+          "diff_pp": 3.0,
+          "flag": true,
+          "match_to_rounding": false
+        }
+      },
+      {
+        "folder": "SmolLM3-3B",
+        "cell": "TF-1hop",
+        "quote": "SmolLM3-3B reached 95.6% accuracy on 1-hop true/false questions from a 78.2% baseline",
+        "paper_precision_pp": 0.1,
+        "baseline": {
+          "recomputed_pct": 78.2,
+          "reference_pct": 78.2,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 95.6,
+          "reference_pct": 95.6,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      }
+    ],
+    "notebook_crosscheck": [
+      {
+        "folder": "LLama-3B",
+        "used_committed_csvs": true,
+        "baseline": {
+          "recomputed_pct": 72.4,
+          "reference_pct": 72.4,
+          "diff_pp": -0.0,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 83.2,
+          "reference_pct": 83.2,
+          "diff_pp": -0.0,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      },
+      {
+        "folder": "Mistral-7B",
+        "used_committed_csvs": false,
+        "baseline": {
+          "recomputed_pct": 71.65,
+          "reference_pct": 65.6,
+          "diff_pp": 6.05,
+          "flag": true,
+          "match_to_rounding": false
+        },
+        "rag": {
+          "recomputed_pct": 80.35,
+          "reference_pct": 79.4,
+          "diff_pp": 0.95,
+          "flag": false,
+          "match_to_rounding": false
+        }
+      },
+      {
+        "folder": "Mistral-8x7B",
+        "used_committed_csvs": false,
+        "baseline": {
+          "recomputed_pct": 82.51,
+          "reference_pct": 83.1,
+          "diff_pp": -0.59,
+          "flag": false,
+          "match_to_rounding": false
+        },
+        "rag": {
+          "recomputed_pct": 85.71,
+          "reference_pct": 89.0,
+          "diff_pp": -3.29,
+          "flag": true,
+          "match_to_rounding": false
+        }
+      },
+      {
+        "folder": "Gemma-1B",
+        "used_committed_csvs": true,
+        "baseline": {
+          "recomputed_pct": 51.68,
+          "reference_pct": 51.7,
+          "diff_pp": -0.02,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 53.48,
+          "reference_pct": 53.5,
+          "diff_pp": -0.02,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      },
+      {
+        "folder": "LLama-8B",
+        "used_committed_csvs": false,
+        "baseline": {
+          "recomputed_pct": 87.25,
+          "reference_pct": 82.6,
+          "diff_pp": 4.65,
+          "flag": true,
+          "match_to_rounding": false
+        },
+        "rag": {
+          "recomputed_pct": 86.9,
+          "reference_pct": 80.4,
+          "diff_pp": 6.5,
+          "flag": true,
+          "match_to_rounding": false
+        }
+      },
+      {
+        "folder": "Gemma-12B",
+        "used_committed_csvs": true,
+        "baseline": {
+          "recomputed_pct": 81.8,
+          "reference_pct": 81.8,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 81.05,
+          "reference_pct": 81.0,
+          "diff_pp": 0.05,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      },
+      {
+        "folder": "LLama-70B",
+        "used_committed_csvs": false,
+        "baseline": {
+          "recomputed_pct": 90.0,
+          "reference_pct": 84.2,
+          "diff_pp": 5.8,
+          "flag": true,
+          "match_to_rounding": false
+        },
+        "rag": {
+          "recomputed_pct": 90.45,
+          "reference_pct": 84.0,
+          "diff_pp": 6.45,
+          "flag": true,
+          "match_to_rounding": false
+        }
+      },
+      {
+        "folder": "GPT-5-mini",
+        "used_committed_csvs": false,
+        "baseline": {
+          "recomputed_pct": 91.95,
+          "reference_pct": 91.4,
+          "diff_pp": 0.55,
+          "flag": false,
+          "match_to_rounding": false
+        },
+        "rag": {
+          "recomputed_pct": 90.35,
+          "reference_pct": 90.8,
+          "diff_pp": -0.45,
+          "flag": false,
+          "match_to_rounding": false
+        }
+      },
+      {
+        "folder": "Gemma-4B",
+        "used_committed_csvs": true,
+        "baseline": {
+          "recomputed_pct": 78.45,
+          "reference_pct": 78.4,
+          "diff_pp": 0.05,
+          "flag": false,
+          "match_to_rounding": true
+        },
+        "rag": {
+          "recomputed_pct": 72.6,
+          "reference_pct": 72.6,
+          "diff_pp": 0.0,
+          "flag": false,
+          "match_to_rounding": true
+        }
+      }
+    ]
+  },
+  "meta": {
+    "data_dir": "/home/z/my-project/repos/Extended-MedGraphRAG/data/benchmark/per_model",
+    "folders": [
+      "GPT-5-mini",
+      "Gemma-12B",
+      "Gemma-1B",
+      "Gemma-4B",
+      "LLama-3B",
+      "LLama-70B",
+      "LLama-8B",
+      "Mistral-7B",
+      "Mistral-8x7B",
+      "Qwen3-3B",
+      "SmolLM3-3B"
+    ],
+    "paper_model_count": 8,
+    "paper_cells": 32,
+    "flag_threshold_fraction": 0.02,
+    "valid_total_all_11_models": 21994
+  }
+}
