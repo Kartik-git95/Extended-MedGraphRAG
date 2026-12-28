@@ -1,0 +1,19 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# env & secrets
+.env
+# local caches
+scripts/spoke_cache/
+# frontend build output
+frontend/node_modules/
+frontend/dist/
+# cloned baseline (reference only — it has its own .git)
+baseline/
+# OS noise
+.DS_Store
+Thumbs.db
+# scratch
+.scratch/

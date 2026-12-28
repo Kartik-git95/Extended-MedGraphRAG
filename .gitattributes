@@ -1,0 +1,7 @@
+# Normalize line endings (Windows dev machine, Linux containers)
+* text=auto
+# Keep Windows scripts usable
+*.sh text eol=lf
+# Never normalize these
+*.png binary
+*.rdf binary

@@ -1,0 +1,35 @@
+{
+  "relation_count": 12245,
+  "entity_types": [
+    "biomarker",
+    "body_part",
+    "comorbidity",
+    "complication",
+    "disease",
+    "gene",
+    "prognosis",
+    "progression",
+    "risk_factor",
+    "symptom",
+    "test",
+    "treatment"
+  ],
+  "relation_types": [
+    "affect",
+    "aggravate",
+    "cause",
+    "diagnose",
+    "improve",
+    "present",
+    "prevent",
+    "treat"
+  ],
+  "provenance_fraction": 1.0,
+  "rdflib_triples": 69708,
+  "artifacts": [
+    "kg.jsonl",
+    "entities.json",
+    "kg.trig",
+    "build_summary.json"
+  ]
+}
